@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Suspeito - Jogo social de dedução para grupos">
+    <meta name="theme-color" content="#4a5568">
+    <title>Suspeito - Jogo de Dedução</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Container principal do aplicativo -->
+    <div id="app" class="app-container">
+        
+        <!-- TELA INICIAL -->
+        <div id="screen-home" class="screen">
+            <header class="header">
+                <h1 class="title">🕵️ Suspeito</h1>
+                <p class="subtitle">Jogo social de dedução</p>
+            </header>
+            
+            <main class="main-content">
+                <div class="button-group">
+                    <button id="btn-play" class="btn btn-primary btn-large" aria-label="Iniciar novo jogo">
+                        Jogar
+                    </button>
+                    <button id="btn-how-to-play" class="btn btn-secondary" aria-label="Ver como jogar">
+                        Como jogar
+                    </button>
+                </div>
+            </main>
+            
+            <footer class="footer">
+                <div class="credits">
+                    <p class="credits-line">
+                        Desenvolvido by 
+                        <a href="https://www.sophialabs.com.br" target="_blank" rel="noopener noreferrer" class="credits-link">
+                            SophiaLabs
+                        </a>
+                    </p>
+                    <p class="credits-line">
+                        Desenvolvedor principal 
+                        <a href="https://imnascimento.github.io/Portifolio/" target="_blank" rel="noopener noreferrer" class="credits-link">
+                            Igor Nascimento
+                        </a>
+                    </p>
+                    <p class="version">v1.0.3</p>
+                </div>
+            </footer>
+        </div>
+
+        <!-- TELA DE CONFIGURAÇÃO -->
+        <div id="screen-setup" class="screen hidden">
+            <header class="header">
+                <h2 class="title-small">⚙️ Configuração</h2>
+            </header>
+            
+            <main class="main-content">
+                <form id="setup-form" class="setup-form">
+                    
+                    <!-- Número de jogadores -->
+                    <div class="form-group">
+                        <label for="num-players" class="form-label">
+                            Quantos jogadores?
+                        </label>
+                        <input 
+                            type="number" 
+                            id="num-players" 
+                            class="form-input" 
+                            min="3" 
+                            max="50" 
+                            value="6"
+                            required
+                            aria-describedby="players-hint"
+                        >
+                        <small id="players-hint" class="form-hint">Mínimo 3, máximo 50</small>
+                    </div>
+
+                    <!-- Número de suspeitos -->
+                    <div class="form-group">
+                        <label for="num-suspects" class="form-label">
+                            Quantos suspeitos?
+                        </label>
+                        <input 
+                            type="number" 
+                            id="num-suspects" 
+                            class="form-input" 
+                            min="1" 
+                            max="5" 
+                            value="2"
+                            required
+                            aria-describedby="suspects-hint"
+                        >
+                        <small id="suspects-hint" class="form-hint">Mínimo 1, máximo N-1</small>
+                    </div>
+
+                    <!-- Tipo de temas -->
+                    <div class="form-group">
+                        <label class="form-label">Fonte de temas:</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="theme-source" value="locais" checked>
+                                <span>Locais</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="theme-source" value="itens">
+                                <span>Itens</span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="theme-source" value="ambos">
+                                <span>Locais e Itens</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Seleção de temas -->
+                    <div class="form-group">
+                        <label class="form-label">Seleção de temas:</label>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="theme-selection" value="random" checked>
+                                <span>
+                                    <strong>Totalmente aleatório</strong>
+                                    <small class="radio-hint">Usa a lista padrão do jogo</small>
+                                </span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="theme-selection" value="manual">
+                                <span>
+                                    <strong>Escolher da lista</strong>
+                                    <small class="radio-hint">Selecione temas específicos</small>
+                                </span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="theme-selection" value="custom-only">
+                                <span>
+                                    <strong>Criar meus temas</strong>
+                                    <small class="radio-hint">Digite seus próprios temas</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Área de seleção manual (inicialmente oculta) -->
+                    <div id="manual-selection-area" class="form-group hidden">
+                        <label class="form-label">
+                            📋 Selecione os temas que deseja usar:
+                        </label>
+                        <div id="theme-checkboxes" class="checkbox-grid">
+                            <!-- Será preenchido dinamicamente -->
+                        </div>
+                    </div>
+
+                    <!-- Área de temas personalizados -->
+                    <div id="custom-themes-area" class="form-group hidden">
+                        <label for="custom-theme-input" class="form-label">
+                            ✏️ Adicione seus temas personalizados:
+                        </label>
+                        <div class="input-group">
+                            <input 
+                                type="text" 
+                                id="custom-theme-input" 
+                                class="form-input" 
+                                placeholder="Ex: Zoológico, Praia..."
+                                maxlength="30"
+                            >
+                            <button type="button" id="btn-add-custom" class="btn btn-small">
+                                Adicionar
+                            </button>
+                        </div>
+                        <div id="custom-themes-list" class="chips-container">
+                            <!-- Chips serão adicionados aqui -->
+                        </div>
+                    </div>
+
+                    <!-- Mensagem de erro -->
+                    <div id="setup-error" class="error-message hidden" role="alert">
+                        <!-- Mensagens de erro aparecerão aqui -->
+                    </div>
+
+                    <!-- Botões de ação -->
+                    <div class="button-group">
+                        <button type="button" id="btn-back-home" class="btn btn-secondary">
+                            Voltar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Iniciar partida
+                        </button>
+                    </div>
+                </form>
+            </main>
+        </div>
+
+        <!-- TELA DE PASSAGEM (Passe para jogador X) -->
+        <div id="screen-pass" class="screen hidden">
+            <header class="header">
+                <h2 class="title-small">🎭 Revelação</h2>
+            </header>
+            
+            <main class="main-content centered">
+                <div class="card pass-card">
+                    <p class="pass-instruction">Passe o dispositivo para</p>
+                    <h3 class="player-name" id="current-player-name">Jogador 1</h3>
+                    <p class="warning-text">⚠️ Não deixe ninguém ver!</p>
+                </div>
+                
+                <button id="btn-reveal" class="btn btn-primary btn-large" aria-label="Revelar papel">
+                    Revelar
+                </button>
+            </main>
+        </div>
+
+        <!-- TELA DE REVELAÇÃO (Mostra o papel) -->
+        <div id="screen-reveal" class="screen hidden">
+            <main class="main-content centered">
+                <div class="card reveal-card" id="reveal-card">
+                    <!-- Conteúdo será preenchido dinamicamente -->
+                    <div id="reveal-content">
+                        <!-- Papel do jogador aparecerá aqui -->
+                    </div>
+                </div>
+                
+                <button id="btn-hide-reveal" class="btn btn-primary btn-large">
+                    OK
+                </button>
+            </main>
+        </div>
+
+        <!-- TELA DE QUEM COMEÇA -->
+        <div id="screen-start-player" class="screen hidden">
+            <header class="header">
+                <h2 class="title-small">🎲 Início do Jogo</h2>
+            </header>
+            
+            <main class="main-content centered">
+                <div class="card info-card start-player-card">
+                    <p class="info-text">Começa o jogo:</p>
+                    <div class="player-number-giant" id="starting-player-number">1</div>
+                    <h3 class="player-highlight" id="starting-player-name">Jogador 1</h3>
+                    <p class="instruction-text">
+                        Cada jogador deve falar algo relacionado ao tema.
+                        Os suspeitos devem tentar se passar por inocentes!
+                    </p>
+                </div>
+                
+                <button id="btn-start-round" class="btn btn-primary btn-large">
+                    Ir para votação
+                </button>
+            </main>
+        </div>
+
+        <!-- TELA DE RODADA -->
+        <div id="screen-round" class="screen hidden">
+            <header class="header">
+                <h2 class="title-small">🎮 Rodada</h2>
+            </header>
+            
+            <main class="main-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">Jogadores</span>
+                        <span class="stat-value" id="total-players">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Suspeitos</span>
+                        <span class="stat-value" id="total-suspects">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">Ativos</span>
+                        <span class="stat-value" id="active-players">0</span>
+                    </div>
+                </div>
+
+                <div class="info-section">
+                    <h3 class="section-title">Eliminados</h3>
+                    <div id="eliminated-list" class="eliminated-list">
+                        <p class="empty-state">Nenhum jogador eliminado ainda</p>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="btn-start-vote" class="btn btn-primary btn-large">
+                        Iniciar votação
+                    </button>
+                </div>
+            </main>
+        </div>
+
+        <!-- TELA DE VOTAÇÃO -->
+        <div id="screen-vote" class="screen hidden">
+            <header class="header">
+                <h2 class="title-small">🗳️ Votação</h2>
+            </header>
+            
+            <main class="main-content">
+                <p class="instruction-text centered">
+                    Selecione o jogador suspeito para eliminar:
+                </p>
+
+                <form id="vote-form" class="vote-form">
+                    <div id="players-list" class="players-grid">
+                        <!-- Lista de jogadores será preenchida aqui -->
+                    </div>
+
+                    <div id="vote-error" class="error-message hidden" role="alert">
+                        Selecione um jogador para acusar!
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" id="btn-back-round" class="btn btn-secondary">
+                            Voltar
+                        </button>
+                        <button type="submit" class="btn btn-primary">
+                            Confirmar acusação
+                        </button>
+                    </div>
+                </form>
+            </main>
+        </div>
+
+        <!-- TELA DE RESULTADO -->
+        <div id="screen-end" class="screen hidden">
+            <header class="header">
+                <h2 class="title-small" id="end-title">🎉 Fim de jogo</h2>
+            </header>
+            
+            <main class="main-content centered">
+                <div class="card result-card" id="result-card">
+                    <div id="result-content">
+                        <!-- Conteúdo do resultado -->
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button id="btn-new-game" class="btn btn-primary btn-large">
+                        Nova partida
+                    </button>
+                    <button id="btn-home" class="btn btn-secondary">
+                        Tela inicial
+                    </button>
+                </div>
+            </main>
+        </div>
+
+    </div>
+
+    <!-- MODAL DE INSTRUÇÕES -->
+    <div id="modal-instructions" class="modal hidden" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+        <div class="modal-overlay" id="modal-overlay"></div>
+        <div class="modal-content">
+            <header class="modal-header">
+                <h2 id="modal-title" class="modal-title">📖 Como jogar</h2>
+                <button id="btn-close-modal" class="btn-close" aria-label="Fechar">×</button>
+            </header>
+            
+            <div class="modal-body">
+                <h3>Objetivo</h3>
+                <p>
+                    Um jogo social de dedução onde alguns jogadores são suspeitos
+                    e precisam descobrir o tema secreto sem se revelarem.
+                </p>
+
+                <h3>Preparação</h3>
+                <ol>
+                    <li>Configure o número de jogadores e suspeitos</li>
+                    <li>Escolha a fonte de temas (locais, itens ou ambos)</li>
+                    <li>Cada jogador verá seu papel secretamente</li>
+                </ol>
+
+                <h3>Como funciona</h3>
+                <ul>
+                    <li><strong>Inocentes:</strong> recebem o tema (ex: "Praia")</li>
+                    <li><strong>Suspeitos:</strong> recebem "VOCÊ É O SUSPEITO"</li>
+                </ul>
+
+                <h3>Dinâmica</h3>
+                <ol>
+                    <li>Cada jogador fala algo relacionado ao tema</li>
+                    <li>Suspeitos tentam se passar por inocentes</li>
+                    <li>Inocentes tentam identificar os suspeitos</li>
+                    <li>Votem para eliminar um jogador</li>
+                </ol>
+
+                <h3>Vitória</h3>
+                <ul>
+                    <li><strong>Inocentes:</strong> eliminam todos os suspeitos</li>
+                    <li><strong>Suspeitos:</strong> descobrem o tema ou sobrevivem</li>
+                </ul>
+            </div>
+            
+            <footer class="modal-footer">
+                <button id="btn-close-modal-2" class="btn btn-primary">
+                    Entendi
+                </button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Toast para notificações -->
+    <div id="toast" class="toast hidden" role="alert" aria-live="polite">
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- Botão flutuante de ajuda -->
+    <button id="btn-help-float" class="btn-help-float hidden" aria-label="Ver regras do jogo" title="Ajuda">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+    </button>
+
+    <script src="app.js"></script>
+</body>
+</html>
